@@ -51,7 +51,7 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=28">
+<link rel="stylesheet" href="assets/css/style.css?v=29">
 <script>(function(d){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 </head>
 <body>
@@ -907,7 +907,7 @@ for path, (title, desc, body) in PAGES.items():
             html = html.replace('<section class="page-hero">', '<section class="page-hero has-stage">\n  <div class="page-stage" data-scene="%s" aria-hidden="true"><canvas></canvas></div>' % scene, 1)
             html = html.replace("</body>", '<script type="module" src="assets/js/scene3d.js?v=10"></script>\n</body>')
         if path == "index.html":
-            html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=28"></script>\n</body>')
+            html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=29"></script>\n</body>')
         f.write(html)
 
 # favicon.svg is made from the official logo; not generated here

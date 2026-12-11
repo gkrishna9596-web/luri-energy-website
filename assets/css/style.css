@@ -578,3 +578,5 @@ a.row:hover h3 { transform: translateX(6px); }
 .hud .tag-gas.tag-o2 { margin-top: 18px; }
 .hud .tag-gas.tag-o2::before { left: 22px; height: 16px; }
 .hud .tag-gas.tag-o2::after { left: 19px; bottom: calc(100% + 13px); }
+.hud .tag-gas.tag-o2.flip::before { left: auto; right: 22px; }
+.hud .tag-gas.tag-o2.flip::after { left: auto; right: 19px; }

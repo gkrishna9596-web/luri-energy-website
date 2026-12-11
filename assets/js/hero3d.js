@@ -455,7 +455,12 @@ function init() {
     if (!tag) return;
     v.project(camera);
     const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
-    tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-22px, 0)`;
+    // hang to the right of the outlet; flip to the left if it would run off the stage
+    const flip = x - 22 + tag.offsetWidth > w - 12;
+    tag.classList.toggle("flip", flip);
+    tag.style.transform = flip
+      ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(calc(-100% + 22px), 0)`
+      : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-22px, 0)`;
   }
   function placeAbove(tag, v) {
     if (!tag) return;
