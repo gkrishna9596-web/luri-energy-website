@@ -1,0 +1,5 @@
+# Private working files, not part of the website
+*.docx
+*.pdf
+.claude/
+__pycache__/
