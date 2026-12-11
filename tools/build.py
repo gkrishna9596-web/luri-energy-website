@@ -827,8 +827,8 @@ page_hero("News &amp; insights", "News &amp; insights",
 
 PAGES["careers.html"] = ("Careers at Luri Energy — Green hydrogen jobs and research internships, Bengaluru",
 "Open roles, research opportunities and internships at Luri Energy, a Bengaluru clean-energy R&D company working on green hydrogen and alkaline electrolysis.",
-page_hero("Careers", "Work on hardware that doesn&rsquo;t exist yet.",
-"We&rsquo;re a small team, so everyone touches real equipment and real decisions. If you like measuring things carefully and fixing what breaks, you&rsquo;ll fit in.") + """
+page_hero("Careers", "Help build the next generation of electrolysis.",
+"At Luri Energy, everyone works hands-on with real equipment and has a say in real decisions. If you enjoy careful measurement, solving hard problems and seeing your work run at pilot scale, you&rsquo;ll fit right in.") + """
 <section>
   <div class="wrap">
     %s
