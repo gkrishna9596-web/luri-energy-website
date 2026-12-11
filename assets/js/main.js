@@ -42,7 +42,10 @@
         if (i < words.length - 1) h.appendChild(document.createTextNode(" "));
       });
       h.classList.add("words");
-      requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("in"); }); });
+      var show = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("in"); }); }); };
+      // on the home page's opening loader, hold the headline until the loader lifts
+      if (document.documentElement.classList.contains("loading")) window.addEventListener("luri:loaded", show, { once: true });
+      else show();
     });
 
     // Stagger siblings that reveal together

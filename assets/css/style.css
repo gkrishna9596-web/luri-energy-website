@@ -584,3 +584,25 @@ a.row:hover h3 { transform: translateX(6px); }
 /* Backup drawing: hidden while the 3D model loads, so it never flashes; shown only if 3D fails */
 .js .hero-dark:not(.has-3d) .hero-fallback { visibility: hidden; }
 .js.no-3d .hero-dark:not(.has-3d) .hero-fallback { visibility: visible; }
+
+/* ---------- Opening loader (home page): the live tank, full-screen, then it glides into the hero */
+.loader { display: none; }
+.loading .loader {
+  display: flex; position: fixed; inset: 0; z-index: 90;
+  flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 7vh 24px 8vh;
+  background: radial-gradient(ellipse at 50% 55%, #0d2a3a 0%, #081c27 45%, #061620 80%);
+  transition: opacity .8s ease;
+}
+.loading.unloading .loader { opacity: 0; pointer-events: none; }
+.loader-logo { height: 56px; width: auto; opacity: 0; animation: loaderIn .8s ease .2s forwards; }
+.loader-foot { display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; animation: loaderIn .8s ease .4s forwards; }
+.loader-bar { width: min(260px, 60vw); height: 2px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+.loader-bar i { display: block; height: 100%; background: linear-gradient(90deg, #087E8B, #6fc6cf); transform-origin: left; transform: scaleX(0); animation: loaderBar 4s cubic-bezier(.4,0,.2,1) forwards; }
+.loader-text { margin: 0; color: #6fc6cf; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+@keyframes loaderIn { to { opacity: 1; } }
+@keyframes loaderBar { to { transform: scaleX(1); } }
+.loading body { overflow: hidden; }
+.loading .hero-stage { position: fixed; inset: 0; height: auto; z-index: 95; pointer-events: none; }
+.loading .hero-stage .hud, .loading .stage-cap { opacity: 0 !important; visibility: hidden; }
+.hero-stage .hud, .stage-cap { transition: opacity .6s ease; }

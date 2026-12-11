@@ -375,7 +375,7 @@ function init() {
       if (el && /^hydrogen$/i.test(el.textContent.trim())) hWord = el;
     }
     tgtOK = false;
-    if (!hWord || !hWord.parentElement.classList.contains("in")) return;
+    if (!hWord || centred() || !hWord.parentElement.classList.contains("in")) return;
     const cr = canvas.getBoundingClientRect(), r = hWord.getBoundingClientRect();
     const sx = r.left + r.width * 0.82 - cr.left, sy = r.top + r.height * 0.45 - cr.top;
     if (sx < 0 || sy < 0 || sx > cr.width || sy > cr.height) return;   // word not over the canvas (mobile)
@@ -478,17 +478,31 @@ function init() {
   }
 
   // ---------- Sizing (scene sits to the right of the headline on wide screens)
-  let w = 1, h = 1;
+  let w = 1, h = 1, wide = false;
+  // offK: 0 = tank centred (opening loader), 1 = tank to the right of the headline
+  const DOC = document.documentElement;
+  const centred = () => DOC.classList.contains("loading") && !DOC.classList.contains("unloading");
+  let offK = centred() ? 0 : 1;
+  function applyOffset() {
+    const c = 1 - offK;                       // 1 while the loader shows
+    if (wide || c > 0) {
+      // zoom out a little and lift the tank in the loader, so the logo and progress bar stay clear
+      const sc = 1 / (1 + (w < 700 ? 1.0 : 0.45) * c);   // phones need more room for the pipes
+      const fw = w * sc, fh = h * sc;
+      const ox = (fw - w) / 2 - (wide ? w * 0.21 * offK : 0);
+      const oy = (fh - h) / 2 + (wide ? h * 0.06 * offK : 0) + h * 0.02 * c;
+      camera.setViewOffset(fw, fh, ox, oy, w, h);
+    } else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
   function resize() {
     const r = stage.getBoundingClientRect();
     w = Math.max(1, r.width); h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const wide = w > 980;
-    if (wide) camera.setViewOffset(w, h, -w * 0.21, h * 0.06, w, h);
-    else camera.clearViewOffset();
+    wide = w > 980;
     camera.fov = wide ? 30 : 36;
-    camera.updateProjectionMatrix();
+    applyOffset();
   }
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -523,6 +537,15 @@ function init() {
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!running || !visible) { if (!reduce) requestAnimationFrame(frame); return; }
+    {
+      // glide from the loader's centred view into the hero position
+      const goalK = centred() ? 0 : 1;
+      if (Math.abs(goalK - offK) > 0.0005) {
+        offK += (goalK - offK) * Math.min(1, dt * 3.2);
+        if (Math.abs(goalK - offK) < 0.002) offK = goalK;
+        applyOffset();
+      }
+    }
     t += reduce ? 0 : dt;
 
     // Build-up: electrodes rise in turn, then the power comes on

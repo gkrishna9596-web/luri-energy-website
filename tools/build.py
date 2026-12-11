@@ -5,6 +5,23 @@ import math, os, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMAIL = "contact@luri.energy"
 
+LOADER_MIN_MS = 4000
+LOADER_JS = ('<script>(function(d){try{if(sessionStorage.getItem("luriLoaded")||'
+  '(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;'
+  'sessionStorage.setItem("luriLoaded","1")}catch(e){return}'
+  'd.classList.add("loading");var t0=Date.now(),done=false;'
+  'function end(){if(done)return;done=true;d.classList.add("unloading");'
+  'window.dispatchEvent(new Event("luri:loaded"));'
+  'setTimeout(function(){d.classList.remove("loading","unloading")},1100)}'
+  'function check(){setTimeout(end,Math.max(0,%d-(Date.now()-t0)))}'
+  'if(document.readyState==="complete")check();else window.addEventListener("load",check);'
+  'setTimeout(end,10000)})(document.documentElement)</script>' % LOADER_MIN_MS)
+LOADER_HTML = """<div class="loader" aria-hidden="true">
+  <img class="loader-logo" src="assets/img/luri-logo-light.svg?v=10" alt="" width="76" height="56">
+  <div class="loader-foot"><div class="loader-bar"><i></i></div><p class="mono loader-text">Splitting water &middot; H&#8322; + O&#8322;</p></div>
+</div>
+"""
+
 NAV = [
     ("about.html", "About"),
     ("technologies.html", "Technologies"),
@@ -51,7 +68,7 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=30">
+<link rel="stylesheet" href="assets/css/style.css?v=32">
 <script>(function(d){d.classList.add("js");setTimeout(function(){var h=document.querySelector(".hero-dark");if(h&&!h.classList.contains("has-3d"))d.classList.add("no-3d")},4000);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 </head>
 <body>
@@ -119,7 +136,7 @@ FOOTER = """</main>
     </div>
   </div>
 </footer>
-<script src="assets/js/main.js?v=10" defer></script>
+<script src="assets/js/main.js?v=11" defer></script>
 </body>
 </html>
 """ % (BRAND, EMAIL, EMAIL)
@@ -907,7 +924,11 @@ for path, (title, desc, body) in PAGES.items():
             html = html.replace('<section class="page-hero">', '<section class="page-hero has-stage">\n  <div class="page-stage" data-scene="%s" aria-hidden="true"><canvas></canvas></div>' % scene, 1)
             html = html.replace("</body>", '<script type="module" src="assets/js/scene3d.js?v=10"></script>\n</body>')
         if path == "index.html":
-            html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=29"></script>\n</body>')
+            html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=33"></script>\n</body>')
+            # Opening loader: the animated tank, full-screen, for at least 4 s and until the page has loaded.
+            # Shown once per browser session; skipped for reduced motion.
+            html = html.replace("</head>", LOADER_JS + "\n</head>", 1)
+            html = html.replace("<body>\n", "<body>\n" + LOADER_HTML, 1)
         f.write(html)
 
 # favicon.svg is made from the official logo; not generated here
