@@ -483,14 +483,29 @@ function init() {
   const DOC = document.documentElement;
   const centred = () => DOC.classList.contains("loading") && !DOC.classList.contains("unloading");
   let offK = centred() ? 0 : 1;
+  const GLIDE_MS = 1050;
+  let glideStart = -1;
+  let shiftX = 0, shiftY = 0;                 // how far the stage's centre sits from the screen's centre
+  // During the loader the stage keeps exactly the hero's box (fixed, above the overlay), so nothing
+  // jumps when the loader goes; the camera recentres the tank on the screen instead.
+  function pinStage() {
+    if (!centred()) return;
+    const r = hero.getBoundingClientRect();
+    stage.style.setProperty("--st-top", r.top + "px");
+    stage.style.setProperty("--st-left", r.left + "px");
+    stage.style.setProperty("--st-w", r.width + "px");
+    stage.style.setProperty("--st-h", r.height + "px");
+  }
+  pinStage();
+  addEventListener("resize", pinStage);
   function applyOffset() {
     const c = 1 - offK;                       // 1 while the loader shows
     if (wide || c > 0) {
       // zoom out a little and lift the tank in the loader, so the logo and progress bar stay clear
       const sc = 1 / (1 + (w < 700 ? 1.0 : 0.45) * c);   // phones need more room for the pipes
       const fw = w * sc, fh = h * sc;
-      const ox = (fw - w) / 2 - (wide ? w * 0.21 * offK : 0);
-      const oy = (fh - h) / 2 + (wide ? h * 0.06 * offK : 0) + h * 0.02 * c;
+      const ox = (fw - w) / 2 - (wide ? w * 0.21 * offK : 0) + shiftX * c;
+      const oy = (fh - h) / 2 + (wide ? h * 0.06 * offK : 0) + h * 0.02 * c + shiftY * c;
       camera.setViewOffset(fw, fh, ox, oy, w, h);
     } else camera.clearViewOffset();
     camera.updateProjectionMatrix();
@@ -498,6 +513,8 @@ function init() {
   function resize() {
     const r = stage.getBoundingClientRect();
     w = Math.max(1, r.width); h = Math.max(1, r.height);
+    shiftX = r.left + w / 2 - innerWidth / 2;
+    shiftY = r.top + h / 2 - innerHeight / 2;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     wide = w > 980;
@@ -538,13 +555,17 @@ function init() {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!running || !visible) { if (!reduce) requestAnimationFrame(frame); return; }
     {
-      // glide from the loader's centred view into the hero position
-      const goalK = centred() ? 0 : 1;
-      if (Math.abs(goalK - offK) > 0.0005) {
-        offK += (goalK - offK) * Math.min(1, dt * 3.2);
-        if (Math.abs(goalK - offK) < 0.002) offK = goalK;
-        applyOffset();
+      // glide from the loader's centred view into the hero position: a timed ease-in-out,
+      // finishing exactly when the page drops the loader classes (1.1 s)
+      const now = performance.now();
+      let k = 1;
+      if (centred()) { k = 0; glideStart = -1; pinStage(); }
+      else if (offK < 1) {
+        if (glideStart < 0) glideStart = now;
+        const p = Math.min(1, (now - glideStart) / GLIDE_MS);
+        k = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       }
+      if (k !== offK) { offK = k; applyOffset(); }
     }
     t += reduce ? 0 : dt;
 

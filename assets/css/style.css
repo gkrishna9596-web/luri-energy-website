@@ -603,6 +603,16 @@ a.row:hover h3 { transform: translateX(6px); }
 @keyframes loaderIn { to { opacity: 1; } }
 @keyframes loaderBar { to { transform: scaleX(1); } }
 .loading body { overflow: hidden; }
-.loading .hero-stage { position: fixed; inset: 0; height: auto; z-index: 95; pointer-events: none; }
+/* During the loader the stage keeps the hero's exact box (pinned by hero3d.js), so it doesn't jump when the loader goes */
+.loading .hero-stage { position: fixed; inset: auto; top: var(--st-top, 0px); left: var(--st-left, 0px);
+  width: var(--st-w, 100vw); height: var(--st-h, 100vh); z-index: 95; pointer-events: none; }
+/* Keep the scrollbar's space while the page is locked, so the layout width doesn't shift */
+html { scrollbar-gutter: stable; }
+/* Phones: the tank's home is below the headline, too far to glide; it fades out with the loader and back in place */
+@media (max-width: 980px) {
+  .loading .hero-stage { top: 0; left: 0; width: 100vw; height: 100vh; }
+  .loading.unloading .hero-stage { opacity: 0; transition: opacity .45s ease; }
+  .hero-stage { transition: opacity .6s ease; }
+}
 .loading .hero-stage .hud, .loading .stage-cap { opacity: 0 !important; visibility: hidden; }
 .hero-stage .hud, .stage-cap { transition: opacity .6s ease; }
