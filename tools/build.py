@@ -6,9 +6,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.p
 EMAIL = "contact@luri.energy"
 
 LOADER_MIN_MS = 4000
-LOADER_JS = ('<script>(function(d){try{if(sessionStorage.getItem("luriLoaded")||'
-  '(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;'
-  'sessionStorage.setItem("luriLoaded","1")}catch(e){return}'
+LOADER_JS = ('<script>(function(d){'
+  'if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
   'd.classList.add("loading");var t0=Date.now(),done=false;'
   'function end(){if(done)return;done=true;d.classList.add("unloading");'
   'window.dispatchEvent(new Event("luri:loaded"));'
@@ -926,7 +925,7 @@ for path, (title, desc, body) in PAGES.items():
         if path == "index.html":
             html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=33"></script>\n</body>')
             # Opening loader: the animated tank, full-screen, for at least 4 s and until the page has loaded.
-            # Shown once per browser session; skipped for reduced motion.
+            # Shown every time the home page opens; skipped for reduced motion.
             html = html.replace("</head>", LOADER_JS + "\n</head>", 1)
             html = html.replace("<body>\n", "<body>\n" + LOADER_HTML, 1)
         f.write(html)
