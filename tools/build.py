@@ -9,12 +9,15 @@ LOADER_MIN_MS = 4000
 LOADER_JS = ('<script>(function(d){'
   'if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
   'd.classList.add("loading");var t0=Date.now(),done=false;'
-  'function end(){if(done)return;done=true;d.classList.add("unloading");'
+  'function bar(){var b=document.querySelector(".loader-bar i");'
+  'if(b)b.style.transform="scaleX("+Math.min(1,(Date.now()-t0)/%d)+")";'
+  'if(!done)requestAnimationFrame(bar)}requestAnimationFrame(bar);'
+  'function end(){if(done)return;done=true;var b=document.querySelector(".loader-bar i");if(b)b.style.transform="scaleX(1)";d.classList.add("unloading");'
   'window.dispatchEvent(new Event("luri:loaded"));'
   'setTimeout(function(){d.classList.remove("loading","unloading")},1100)}'
   'function check(){setTimeout(end,Math.max(0,%d-(Date.now()-t0)))}'
   'if(document.readyState==="complete")check();else window.addEventListener("load",check);'
-  'setTimeout(end,10000)})(document.documentElement)</script>' % LOADER_MIN_MS)
+  'setTimeout(end,10000)})(document.documentElement)</script>' % (LOADER_MIN_MS, LOADER_MIN_MS))
 LOADER_HTML = """<div class="loader" aria-hidden="true">
   <img class="loader-logo" src="assets/img/luri-logo-light.svg?v=10" alt="" width="76" height="56">
   <div class="loader-foot"><div class="loader-bar"><i></i></div><p class="mono loader-text">Splitting water &middot; H&#8322; + O&#8322;</p></div>
@@ -67,7 +70,7 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=32">
+<link rel="stylesheet" href="assets/css/style.css?v=33">
 <script>(function(d){d.classList.add("js");setTimeout(function(){var h=document.querySelector(".hero-dark");if(h&&!h.classList.contains("has-3d"))d.classList.add("no-3d")},4000);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 </head>
 <body>
