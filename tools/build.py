@@ -327,7 +327,7 @@ PAGES["index.html"] = ("Luri Energy — Green hydrogen research from alternative
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>Hydrogen from non-potable water</h1>
-      <p class="lead">We are an Indian research company working on electrolysis that runs on treated wastewater and saline sources &mdash; taking it from the lab bench to a working pilot plant, and from there to industry with the right partners.</p>
+      <p class="lead">An Indian research company working on electrolysis that runs on treated wastewater and saline sources &mdash; taking it from the lab bench to a working pilot plant, and from there to industry with the right partners.</p>
       <div class="cta-row">
         <a class="btn" href="technologies.html">Explore our technologies <span class="arrow" aria-hidden="true">&rarr;</span></a>
         <a class="btn-text" href="collaborations.html">Collaborate with Luri Energy</a>
