@@ -580,3 +580,7 @@ a.row:hover h3 { transform: translateX(6px); }
 .hud .tag-gas.tag-o2::after { left: 19px; bottom: calc(100% + 13px); }
 .hud .tag-gas.tag-o2.flip::before { left: auto; right: 22px; }
 .hud .tag-gas.tag-o2.flip::after { left: auto; right: 19px; }
+
+/* Backup drawing: hidden while the 3D model loads, so it never flashes; shown only if 3D fails */
+.js .hero-dark:not(.has-3d) .hero-fallback { visibility: hidden; }
+.js.no-3d .hero-dark:not(.has-3d) .hero-fallback { visibility: visible; }
