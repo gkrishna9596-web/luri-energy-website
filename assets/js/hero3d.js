@@ -7,6 +7,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const stage = document.getElementById("hero-stage");
 const hero = document.querySelector(".hero");
+// Phones and low-power machines get a lighter scene: fewer bubbles, coarser water surface, lower resolution
+const LITE = innerWidth < 700 || (navigator.hardwareConcurrency || 8) <= 4;
+const Q = LITE ? 0.55 : 1;
+
 if (stage && hero) init();
 
 function init() {
@@ -17,7 +21,7 @@ function init() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch (e) { return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, LITE ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -146,7 +150,7 @@ function init() {
   cell.add(water);
 
   // Live surface: rings of vertices so it can ripple, with rings spreading from each cathode
-  const surfGeo = new THREE.RingGeometry(0.001, WATER_R, 120, 28);
+  const surfGeo = new THREE.RingGeometry(0.001, WATER_R, LITE ? 72 : 120, LITE ? 16 : 28);
   const surface = new THREE.Mesh(surfGeo, new THREE.MeshStandardMaterial({
     color: 0x7fe3ec, emissive: 0x0b6f7a, emissiveIntensity: 0.45, transparent: true, opacity: 0.42,
     roughness: 0.08, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false,
@@ -232,7 +236,7 @@ function init() {
     cell.add(mesh);
     return mesh;
   }
-  const N_O2 = 340, N_H2 = 660, N_GAS = 380;
+  const N_O2 = Math.round(340 * Q), N_H2 = Math.round(660 * Q), N_GAS = Math.round(380 * Q);
   const o2Mesh = makeBubbles(N_O2, 0xffffff, 0xdfeaf0, 0.75);
   o2Mesh.material.emissiveIntensity = 0.75;
   const h2Mesh = makeBubbles(N_H2, 0x4aa3ff, 0x1d63ff, 0.6);
@@ -363,7 +367,7 @@ function init() {
     return { tube, mesh, list };
   }
   // twice as much hydrogen as oxygen, as in the reaction
-  const flows = [makeFlow(h2Tube, 120, 0x4aa3ff, 0x1d63ff, 0.24, 0.034), makeFlow(o2Tube, 64, 0xffffff, 0xdfeaf0, 0.24, 0.046)];
+  const flows = [makeFlow(h2Tube, Math.round(120 * Q), 0x4aa3ff, 0x1d63ff, 0.24, 0.034), makeFlow(o2Tube, Math.round(64 * Q), 0xffffff, 0xdfeaf0, 0.24, 0.046)];
   const fp = new THREE.Vector3(), fn = new THREE.Vector3(), fb = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   // Some hydrogen bubbles leave the outlet and float across to the word "Hydrogen" in the headline
   let hWord = null, charge = 0, goal = 0;

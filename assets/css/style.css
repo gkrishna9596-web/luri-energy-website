@@ -616,3 +616,7 @@ html { scrollbar-gutter: stable; }
 }
 .loading .hero-stage .hud, .loading .stage-cap { opacity: 0 !important; visibility: hidden; }
 .hero-stage .hud, .stage-cap { transition: opacity .6s ease; }
+
+/* Footer and side-box headings: real heading levels, same look as before */
+.foot-grid h2.fh { color: #fff; font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; margin-bottom: 16px; line-height: 1.12; }
+.aside-box h3 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 500; color: var(--muted); margin-bottom: 12px; }

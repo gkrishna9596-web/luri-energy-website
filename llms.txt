@@ -1,0 +1,20 @@
+# Luri Energy
+
+> Bengaluru research and development company working on green hydrogen through CAMC alkaline electrolysis, using treated wastewater and saline water as feed, from laboratory to pilot plant.
+
+Luri Energy Private Limited is based in Bengaluru, Karnataka, India. Contact: contact@luri.energy.
+Figures and stages on this site describe research in progress; the company does not yet claim commercial availability, production cost per kilogram or system certification.
+
+## Pages
+
+- [Luri Energy](https://luri.energy/): Luri Energy is a Bengaluru R&D company developing CAMC alkaline electrolysis for green hydrogen from treated wastewater and saline water, from laboratory to pilot plant.
+- [About Luri Energy](https://luri.energy/about.html): Who Luri Energy is, what we are trying to do, and how we work: indigenous research, pilot demonstration and partnership in green hydrogen and alternative fuels.
+- [Technologies](https://luri.energy/technologies.html): Luri Energy's technology portfolio: green hydrogen, CAMC alkaline electrolysis, hydrogen from alternative water resources, vaporised fuels (VPG) and automotive & gas research.
+- [Hydrogen R&D and pilot plant | Luri Energy](https://luri.energy/hydrogen-rnd.html): Luri Energy's green hydrogen pilot plant and research programme: process, research focus, testing and validation, safety and frequently asked questions.
+- [Applications of green hydrogen and alternative fuels | Luri Energy](https://luri.energy/applications.html): Where Luri Energy's research could be applied: industrial energy, the hydrogen ecosystem, water and resource recovery, alternative fuels, and future applications under evaluation.
+- [Collaborate with Luri Energy](https://luri.energy/collaborations.html): Work with Luri Energy on joint R&D, MoUs, pilot trials, technology validation, fabrication, licensing, investment or deployment studies in green hydrogen and alternative fuels.
+- [News & insights | Luri Energy](https://luri.energy/news.html): Announcements, events, publications and technical notes from Luri Energy.
+- [Careers at Luri Energy](https://luri.energy/careers.html): Open roles, research opportunities and internships at Luri Energy, a Bengaluru clean-energy R&D company working on green hydrogen and alkaline electrolysis.
+- [Contact Luri Energy](https://luri.energy/contact.html): Contact Luri Energy in Bengaluru for collaborations, pilot visits, media, careers and general enquiries.
+- [Privacy notice | Luri Energy](https://luri.energy/privacy.html): How Luri Energy handles information sent through this website.
+- [Terms of use | Luri Energy](https://luri.energy/terms.html): Terms of use for the Luri Energy website.

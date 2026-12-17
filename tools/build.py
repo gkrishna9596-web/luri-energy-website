@@ -70,11 +70,65 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=34">
+<link rel="stylesheet" href="assets/css/style.css?v=35">
 <script>(function(d){d.classList.add("js");setTimeout(function(){var h=document.querySelector(".hero-dark");if(h&&!h.classList.contains("has-3d"))d.classList.add("no-3d")},4000);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 </head>
 <body>
 """ % (title, desc, "" if path == "index.html" else path, title, desc, "" if path == "index.html" else path)
+
+
+# ---------- Search & AI readiness: share image, structured data, non-blocking fonts
+import json as _json
+SITE = "https://luri.energy/"
+ORG_LD = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": SITE + "#org",
+    "name": "Luri Energy",
+    "legalName": "Luri Energy Private Limited",
+    "url": SITE,
+    "logo": SITE + "assets/img/luri-logo-512.png",
+    "image": SITE + "assets/img/og-card.png",
+    "email": EMAIL,
+    "description": "Bengaluru research and development company working on green hydrogen through CAMC alkaline electrolysis, using treated wastewater and saline water as feed, from laboratory to pilot plant.",
+    "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "addressCountry": "IN"},
+    "areaServed": "IN",
+    "knowsAbout": ["Green hydrogen", "Alkaline water electrolysis", "CAMC electrolysis", "Electrolysis of treated wastewater",
+                   "Electrolysis of saline water", "Alternative fuels", "Vaporised petrol and ethanol fuel systems"],
+}
+SITE_LD = {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "#site", "name": "Luri Energy",
+           "url": SITE, "publisher": {"@id": SITE + "#org"}, "inLanguage": "en-IN"}
+
+FONT_URL = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+
+def _extra_head(title, desc, path):
+    url = SITE + ("" if path == "index.html" else path)
+    import html as _h
+    page_ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": _h.unescape(title),
+               "description": _h.unescape(desc), "isPartOf": {"@id": SITE + "#site"}, "about": {"@id": SITE + "#org"}, "inLanguage": "en-IN"}
+    blocks = [ORG_LD, SITE_LD, page_ld] if path == "index.html" else [ORG_LD, page_ld]
+    ld = "\n".join('<script type="application/ld+json">%s</script>' % _json.dumps(b, ensure_ascii=False) for b in blocks)
+    return ("""<meta property="og:site_name" content="Luri Energy">
+<meta property="og:image" content="{site}assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Luri Energy — green hydrogen from non-potable water">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{site}assets/img/og-card.png">
+{ld}
+""").format(site=SITE, title=title, desc=desc, ld=ld)
+
+_plain_head = head
+def head(title, desc, path):
+    h = _plain_head(title, desc, path)
+    # Fonts load without blocking the first paint
+    h = h.replace('<link href="%s" rel="stylesheet">' % FONT_URL,
+                  '<link rel="preload" as="style" href="{u}" onload="this.onload=null;this.rel=\'stylesheet\'">\n'
+                  '<noscript><link rel="stylesheet" href="{u}"></noscript>'.format(u=FONT_URL))
+    return h.replace("</head>", _extra_head(title, desc, path) + "</head>", 1)
 
 
 def header(path):
@@ -106,7 +160,7 @@ FOOTER = """</main>
         <p>Bengaluru, Karnataka, India</p>
       </div>
       <div>
-        <h4>Company</h4>
+        <h2 class="fh">Company</h2>
         <ul>
           <li><a href="about.html">About</a></li>
           <li><a href="news.html">News &amp; insights</a></li>
@@ -115,7 +169,7 @@ FOOTER = """</main>
         </ul>
       </div>
       <div>
-        <h4>Work</h4>
+        <h2 class="fh">Work</h2>
         <ul>
           <li><a href="technologies.html">Technologies</a></li>
           <li><a href="hydrogen-rnd.html">Hydrogen R&amp;D</a></li>
@@ -124,7 +178,7 @@ FOOTER = """</main>
         </ul>
       </div>
       <div>
-        <h4>Get in touch</h4>
+        <h2 class="fh">Get in touch</h2>
         <ul>
           <li><a href="mailto:%s">%s</a></li>
           <li><a href="https://www.linkedin.com/search/results/companies/?keywords=Luri%%20Energy" rel="noopener">LinkedIn</a></li>
@@ -558,8 +612,8 @@ page_hero("Technologies", "What we&rsquo;re building, and how far along it is.",
         <p><a href="hydrogen-rnd.html">Read about the pilot plant and research programme &rarr;</a></p>
       </div>
       <div>
-        <div class="aside-box"><h4>Working on now</h4><ul><li>Long-duration pilot runs</li><li>Gas purity and energy-use measurement</li><li>Balance-of-plant and safety systems</li></ul></div>
-        <div class="aside-box caution"><h4>Not claiming yet</h4><ul><li>Commercial availability</li><li>A production cost per kilogram</li><li>Certification of the system</li></ul></div>
+        <div class="aside-box"><h3>Working on now</h3><ul><li>Long-duration pilot runs</li><li>Gas purity and energy-use measurement</li><li>Balance-of-plant and safety systems</li></ul></div>
+        <div class="aside-box caution"><h3>Not claiming yet</h3><ul><li>Commercial availability</li><li>A production cost per kilogram</li><li>Certification of the system</li></ul></div>
       </div>
     </div>
   </article>
@@ -576,8 +630,8 @@ page_hero("Technologies", "What we&rsquo;re building, and how far along it is.",
       <figure class="drawing">%s<figcaption>Schematic for explanation. A technically reviewed drawing with dimensions will be published once approved.</figcaption></figure>
     </div>
     <div class="grid-2" style="margin-top:40px">
-      <div class="aside-box"><h4>Research questions</h4><ul><li>Electrode spacing, area ratio and materials</li><li>Separator choice and gas crossover</li><li>Behaviour with conditioned non-potable feed</li><li>Durability and scale-up path</li></ul></div>
-      <div class="aside-box caution"><h4>Not claiming yet</h4><ul><li>Efficiency figures &mdash; these will come with test reports</li><li>Patent status beyond what is formally filed</li><li>Superiority over established designs</li></ul></div>
+      <div class="aside-box"><h3>Research questions</h3><ul><li>Electrode spacing, area ratio and materials</li><li>Separator choice and gas crossover</li><li>Behaviour with conditioned non-potable feed</li><li>Durability and scale-up path</li></ul></div>
+      <div class="aside-box caution"><h3>Not claiming yet</h3><ul><li>Efficiency figures &mdash; these will come with test reports</li><li>Patent status beyond what is formally filed</li><li>Superiority over established designs</li></ul></div>
     </div>
   </article>
 
@@ -590,8 +644,8 @@ page_hero("Technologies", "What we&rsquo;re building, and how far along it is.",
         <p>We study what each source contains, what conditioning it needs, and where the operating limits lie. The aim is to reduce dependence on highly purified water &mdash; not to pretend purification isn&rsquo;t needed.</p>
       </div>
       <div>
-        <div class="aside-box"><h4>Working on now</h4><ul><li>Feed characterisation: salts, organics, solids</li><li>Conditioning steps matched to each source</li><li>Effect of residual impurities on the cell</li></ul></div>
-        <div class="aside-box caution"><h4>Not claiming yet</h4><ul><li>Direct seawater electrolysis</li><li>Salt recovery or purification as a product</li></ul></div>
+        <div class="aside-box"><h3>Working on now</h3><ul><li>Feed characterisation: salts, organics, solids</li><li>Conditioning steps matched to each source</li><li>Effect of residual impurities on the cell</li></ul></div>
+        <div class="aside-box caution"><h3>Not claiming yet</h3><ul><li>Direct seawater electrolysis</li><li>Salt recovery or purification as a product</li></ul></div>
       </div>
     </div>
   </article>
@@ -604,7 +658,7 @@ page_hero("Technologies", "What we&rsquo;re building, and how far along it is.",
         <p>Liquid fuels burn more completely when they&rsquo;re delivered as vapour. Our VPG (vaporised petrol gas) work looks at vaporising petrol and ethanol blends for fuel systems, and at what that means for combustion, emissions and safety.</p>
         <p>This is bench-scale work. We&rsquo;ll publish results as they&rsquo;re validated, with the method alongside.</p>
       </div>
-      <div><div class="aside-box caution"><h4>Not claiming yet</h4><ul><li>Fuel-economy or emissions figures</li><li>Vehicle-level validation</li></ul></div></div>
+      <div><div class="aside-box caution"><h3>Not claiming yet</h3><ul><li>Fuel-economy or emissions figures</li><li>Vehicle-level validation</li></ul></div></div>
     </div>
   </article>
 
@@ -616,7 +670,7 @@ page_hero("Technologies", "What we&rsquo;re building, and how far along it is.",
         <p>Our automotive and gas work is mostly shaped by conversations with potential partners: gas handling, fuel-system components, and where hydrogen or vaporised fuels might fit into existing equipment.</p>
         <p>If you have a problem in this area, it&rsquo;s a good time to talk &mdash; the programme is still being defined. <a href="collaborations.html#enquiry">Get in touch</a>.</p>
       </div>
-      <div><div class="aside-box"><h4>Typical starting points</h4><ul><li>Feasibility and scoping studies</li><li>Component testing</li><li>Joint proposals</li></ul></div></div>
+      <div><div class="aside-box"><h3>Typical starting points</h3><ul><li>Feasibility and scoping studies</li><li>Component testing</li><li>Joint proposals</li></ul></div></div>
     </div>
   </article>
 </div>
@@ -636,7 +690,7 @@ page_hero("Hydrogen R&amp;D", "The hydrogen programme, and the pilot plant it ru
         <p>The pilot plant takes our CAMC electrolysis work out of the laboratory and runs it at a scale where pumps, controls, heat and gas handling all start to matter. It is a research facility. Its job is to produce data we trust.</p>
         <p>We publish capacity, purity and operating hours alongside the dated test report each figure comes from. The first dataset is in internal review.</p>
       </div>
-      <div class="aside-box"><h4>Pilot plant at a glance</h4>
+      <div class="aside-box"><h3>Pilot plant at a glance</h3>
         <ul>
           <li><strong>Stage:</strong> pilot demonstration</li>
           <li><strong>Technology:</strong> CAMC alkaline electrolysis</li>
@@ -926,7 +980,7 @@ for path, (title, desc, body) in PAGES.items():
             html = html.replace('<section class="page-hero">', '<section class="page-hero has-stage">\n  <div class="page-stage" data-scene="%s" aria-hidden="true"><canvas></canvas></div>' % scene, 1)
             html = html.replace("</body>", '<script type="module" src="assets/js/scene3d.js?v=10"></script>\n</body>')
         if path == "index.html":
-            html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=35"></script>\n</body>')
+            html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=37"></script>\n</body>')
             # Opening loader: the animated tank, full-screen, for at least 4 s and until the page has loaded.
             # Shown every time the home page opens; skipped for reduced motion.
             html = html.replace("</head>", LOADER_JS + "\n</head>", 1)
@@ -938,8 +992,23 @@ for path, (title, desc, body) in PAGES.items():
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write("User-agent: *\nAllow: /\n\nSitemap: https://luri.energy/sitemap.xml\n")
 
-urls = "".join("  <url><loc>https://luri.energy/%s</loc></url>\n" % ("" if p == "index.html" else p) for p in PAGES)
+import datetime as _dt
+_today = _dt.date.today().isoformat()
+urls = "".join("  <url><loc>https://luri.energy/%s</loc><lastmod>%s</lastmod></url>\n" % ("" if p == "index.html" else p, _today) for p in PAGES)
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls)
+
+# llms.txt: a plain-text guide to the site for AI assistants (llmstxt.org)
+import html as _html
+_llms = ["# Luri Energy", "",
+         "> " + ORG_LD["description"], "",
+         "Luri Energy Private Limited is based in Bengaluru, Karnataka, India. Contact: " + EMAIL + ".",
+         "Figures and stages on this site describe research in progress; the company does not yet claim commercial availability, production cost per kilogram or system certification.",
+         "", "## Pages", ""]
+for _p, _v in PAGES.items():
+    _t = _html.unescape(_v[0]).split(" — ")[0]
+    _llms.append("- [%s](%s%s): %s" % (_t, SITE, "" if _p == "index.html" else _p, _html.unescape(_v[1])))
+with open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8") as f:
+    f.write("\n".join(_llms) + "\n")
 
 print("wrote", len(PAGES), "pages")
