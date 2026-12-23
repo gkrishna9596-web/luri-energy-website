@@ -655,38 +655,42 @@ html { scrollbar-gutter: stable; }
    is already laid out, so nothing jumps when the "loading" class goes. */
 .intro { display: none; }
 .loading .intro { display: flex; position: fixed; inset: 0; z-index: 90; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: max(22px, 3vh) 20px max(30px, 4.6vh); pointer-events: none; }
+  padding: max(22px, 3vh) 20px max(22px, 3vh); pointer-events: none; }
 .intro::before { content: ""; position: absolute; inset: 0; z-index: -1; transition: opacity 1.8s ease;
   background: linear-gradient(rgba(2,11,24,.55), transparent 20%, transparent 74%, rgba(2,11,24,.9) 97%),
     linear-gradient(90deg, rgba(2,11,24,.8), transparent 32%, transparent 68%, rgba(2,11,24,.8)); }
 .intro-logo { height: clamp(46px, 7vh, 64px); width: auto; opacity: 0; animation: introIn 1s ease .2s forwards; transition: opacity .6s ease; }
-/* The button is a small glass tube, like the vessel: clear glass, bright rims, bubbles; it fills with light on hover */
-.intro-btn { pointer-events: auto; position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 16px; cursor: pointer;
-  padding: 17px 30px 17px 34px; border: 1px solid rgba(165,232,242,.5); border-radius: 999px; color: #eefbfd;
-  font-family: var(--mono); font-size: 13px; line-height: 1.2; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
-  background: linear-gradient(rgba(190,240,250,.2), rgba(30,120,145,.14) 38%, rgba(4,30,48,.42) 72%, rgba(120,220,235,.18));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(140,230,245,.35), inset 14px 0 18px -14px rgba(200,245,255,.6), inset -14px 0 18px -14px rgba(200,245,255,.6), 0 0 34px -6px rgba(63,198,225,.5);
-  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); text-shadow: 0 1px 8px rgba(2,11,24,.8);
-  opacity: 0; visibility: hidden; transform: translateY(10px);
-  transition: opacity .7s ease, transform .7s ease, visibility 0s, border-color .4s ease, box-shadow .4s ease; }
-.intro-btn::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgba(20,150,180,.75), rgba(70,170,255,.75)); transform: translateY(101%); transition: transform .7s cubic-bezier(.2,.7,.2,1); }
-.intro-btn svg { transition: transform .4s ease; flex: none; }
-.intro-btn .fizz { position: absolute; inset: 0; z-index: -1; }
-.intro-btn .fizz i { position: absolute; bottom: -8px; left: 9%; width: 5px; height: 5px; border-radius: 50%; border: 1px solid rgba(190,240,255,.85); opacity: 0; animation: fizz 3.4s linear infinite; }
-.intro-btn .fizz i:nth-child(2) { left: 24%; width: 3px; height: 3px; animation-delay: -1.3s; animation-duration: 2.8s; }
-.intro-btn .fizz i:nth-child(3) { left: 43%; animation-delay: -2.4s; animation-duration: 3.9s; width: 4px; height: 4px; }
-.intro-btn .fizz i:nth-child(4) { left: 61%; width: 3px; height: 3px; animation-delay: -.6s; }
-.intro-btn .fizz i:nth-child(5) { left: 77%; animation-delay: -1.9s; animation-duration: 3s; }
-.intro-btn .fizz i:nth-child(6) { left: 92%; width: 4px; height: 4px; animation-delay: -2.9s; }
-@keyframes fizz { 0% { transform: none; opacity: 0; } 20% { opacity: .7; } 75% { opacity: .5; } 100% { transform: translate(4px, -62px); opacity: 0; } }
-@media (hover: hover) {
-  .intro-btn:hover { border-color: #d6f8ff; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(190,245,255,.5), 0 0 48px -2px rgba(80,190,255,.75); }
-  .intro-btn:hover::before { transform: none; }
-  .intro-btn:hover svg { transform: translateX(5px); }
+/* The button is a small glass drop that stays put. On hover the drop fills with water, a light runs round
+   the rim and the line comes into focus underneath. Touch screens have no hover, so there the line always shows. */
+.intro-btn { pointer-events: auto; position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 60px; cursor: pointer;
+  padding: 0; border: 0; background: none; color: #f2fbfd; font-family: "Jost", var(--sans); line-height: 1.25; white-space: nowrap;
+  opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .7s ease, transform .7s ease, visibility 0s; }
+.intro-btn .ico { position: relative; width: 60px; height: 60px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(165,232,242,.5);
+  background: radial-gradient(circle at 35% 25%, rgba(210,246,255,.28), rgba(20,90,120,.22) 45%, rgba(4,30,48,.5)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 30px -6px rgba(63,198,225,.55); transition: border-color .5s ease, box-shadow .5s ease; }
+.intro-btn .ico::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(140,225,245,.7); animation: dropRing 3s ease-out infinite; }
+@keyframes dropRing { 0% { transform: none; opacity: .7; } 80%, 100% { transform: scale(1.6); opacity: 0; } }
+.intro-btn .ico::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; opacity: 0; transition: opacity .5s ease; animation: rimSpin 2.6s linear infinite;
+  background: conic-gradient(transparent 0 45%, rgba(110,215,255,.25) 62%, #d9f8ff 98%, transparent); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px)); }
+@keyframes rimSpin { to { transform: rotate(1turn); } }
+.intro-btn .fill { transform: translateY(26px); transition: transform 1.1s cubic-bezier(.3,.7,.2,1); }
+.intro-btn .lbl { display: flex; flex-direction: column; align-items: center; gap: 5px; text-shadow: 0 1px 12px rgba(2,11,24,.95), 0 0 3px rgba(2,11,24,.6); }
+.intro-btn b { font-weight: 400; font-size: 13.5px; letter-spacing: .17em; margin-right: -.17em; text-transform: uppercase; }
+.intro-btn em { font-style: normal; font-weight: 300; font-size: 17px; letter-spacing: .05em; color: #93e4f5; }
+@media (min-width: 701px) { .intro-btn b { font-size: 18px; letter-spacing: .2em; margin-right: -.2em; } .intro-btn em { font-size: 19px; } }
+@media (hover: hover) and (min-width: 701px) {
+  .intro-btn .lbl { pointer-events: none; }
+  .intro-btn b { opacity: 0; filter: blur(7px); transform: translateY(-10px) scale(.94); transition: opacity .55s ease, filter .6s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .intro-btn em { opacity: 0; transform: translateY(-8px); transition: opacity .35s ease, transform .5s ease; }
+  .intro-btn:is(:hover, :focus-visible) b { opacity: 1; filter: none; transform: none; }
+  .intro-btn:is(:hover, :focus-visible) em { opacity: 1; transform: none; transition: opacity .6s ease .28s, transform .7s cubic-bezier(.2,.7,.2,1) .28s; }
 }
-@media (max-width: 700px) { .intro-btn { font-size: 12px; letter-spacing: .13em; padding: 16px 24px 16px 28px; gap: 13px; } }
+.intro-btn:is(:hover, :focus-visible) .fill { transform: translate(12px, 6px); }
+.intro-btn:is(:hover, :focus-visible) .ico { border-color: rgba(190,242,255,.9); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 44px -2px rgba(80,200,255,.75); }
+.intro-btn:is(:hover, :focus-visible) .ico::after { opacity: 1; }
+.intro-btn:is(:hover, :focus-visible) .ico::before { animation: none; opacity: 0; }
 .intro-ready .intro-btn { opacity: 1; visibility: visible; transform: none; }
-.intro-btn:focus-visible { outline: 2px solid #bfeef3; outline-offset: 4px; }
+.intro-btn:focus-visible { outline: none; }
+.intro-btn:focus-visible .ico { outline: 2px solid #bfeef3; outline-offset: 9px; }
 @keyframes introIn { to { opacity: 1; } }
 .unloading .intro::before { opacity: 0; }
 .unloading .intro-logo { animation: none; opacity: 0; }

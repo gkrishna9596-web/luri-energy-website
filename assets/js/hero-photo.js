@@ -176,7 +176,7 @@
   // After the click the camera eases from there to the hero position, finishing at a standstill.
   var home = null, t0 = 0;
   function camera() {
-    var top = Math.max(84, H * .115), bot = Math.max(112, H * .15), room = H - top - bot;
+    var top = Math.max(84, H * .115), bot = Math.max(156, H * .185), room = H - top - bot;
     var k = t0 ? Math.min(1, (performance.now() - t0) / (window.__luriGlide || 2400)) : 0;
     var e = k * k * k * (k * (k * 6 - 15) + 10);
     var s0 = Math.min(room / 1070, W * .84 / 914), cx = W / 2, cy = top + room / 2;

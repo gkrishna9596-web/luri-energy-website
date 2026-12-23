@@ -1,5 +1,6 @@
 import os
 import math, os, sys
+from urllib.parse import quote
 
 # Usage: python tools/build.py   (writes the pages into the site folder, one level up)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +29,7 @@ window.dispatchEvent(new Event("luri:done"))},window.__luriGlide+60)})})
 })(document.documentElement)</script>""" % GLIDE_MS
 INTRO_HTML = """<div class="intro">
   <img class="intro-logo" src="assets/img/luri-logo-light.svg?v=10" alt="Luri Energy" width="76" height="56">
-  <button class="intro-btn" type="button"><span class="fizz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="lbl">Explore Luri Energy</span><svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 5h16.5M12.5 1l4 4-4 4"/></svg></button>
+  <button class="intro-btn" type="button"><span class="ico" aria-hidden="true"><svg width="24" height="28" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><defs><clipPath id="dropclip"><path d="M12 1.8C12 1.8 3 11.6 3 17.6a9 9 0 0 0 18 0C21 11.6 12 1.8 12 1.8Z"/></clipPath></defs><g clip-path="url(#dropclip)" stroke="none"><path class="fill" fill="#59cdf0" d="M-24 4q6-3 12 0t12 0 12 0 12 0 12 0V34H-24Z"/></g><path d="M12 1.8C12 1.8 3 11.6 3 17.6a9 9 0 0 0 18 0C21 11.6 12 1.8 12 1.8Z"/></svg></span><span class="lbl"><b>India&rsquo;s green hydrogen future</b> <em>Starts here</em></span></button>
 </div>
 """
 
@@ -78,7 +79,7 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=39">
+<link rel="stylesheet" href="assets/css/style.css?v=40">
 <script>(function(d){d.classList.add("js");setTimeout(function(){var h=document.querySelector(".hero-dark");if(h&&!h.classList.contains("has-3d"))d.classList.add("no-3d")},4000);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 </head>
 <body>
@@ -987,8 +988,12 @@ for path, (title, desc, body) in PAGES.items():
             html = html.replace('<section class="page-hero">', '<section class="page-hero has-stage">\n  <div class="page-stage" data-scene="%s" aria-hidden="true"><canvas></canvas></div>' % scene, 1)
             html = html.replace("</body>", '<script type="module" src="assets/js/scene3d.js?v=10"></script>\n</body>')
         if path == "index.html":
-            html = html.replace("</body>", '<script src="assets/js/hero-photo.js?v=3" defer></script>\n</body>')
+            html = html.replace("</body>", '<script src="assets/js/hero-photo.js?v=4" defer></script>\n</body>')
             # Opening screen, shown every time the home page opens; skipped for reduced motion and #links.
+            # Jost, close to the logo's lettering, for the opening line only (just the letters it uses, a few KB)
+            jost = "https://fonts.googleapis.com/css2?family=Jost:wght@300;400&text=" + quote("".join(sorted(set("INDIA\u2019S GREEN HYDROGEN FUTURE India\u2019s green hydrogen future Starts here")))) + "&display=swap"
+            jost = jost.replace("&", "&amp;")
+            html = html.replace("</head>", '<link rel="preload" as="style" href="%s" onload="this.onload=null;this.rel=\'stylesheet\'">\n</head>' % jost, 1)
             html = html.replace("</head>", INTRO_JS + "\n</head>", 1)
             html = html.replace("<body>\n", "<body>\n" + INTRO_HTML, 1)
         f.write(html)
