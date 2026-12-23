@@ -70,7 +70,7 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=35">
+<link rel="stylesheet" href="assets/css/style.css?v=37">
 <script>(function(d){d.classList.add("js");setTimeout(function(){var h=document.querySelector(".hero-dark");if(h&&!h.classList.contains("has-3d"))d.classList.add("no-3d")},4000);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 </head>
 <body>
@@ -369,28 +369,27 @@ PAGES = {}
 
 PAGES["index.html"] = ("Luri Energy — Green hydrogen research from alternative water sources, Bengaluru",
 "Luri Energy is a Bengaluru R&D company developing CAMC alkaline electrolysis for green hydrogen from treated wastewater and saline water, from laboratory to pilot plant.",
-"""<section class="hero hero-dark">
+"""<section class="hero hero-dark hero-photo">
   <div class="hero-stage" id="hero-stage">
-    <canvas aria-label="Animated 3D model of a sealed CAMC electrolysis cell, with hydrogen and oxygen leaving through separate outlet pipes." role="img"></canvas>
+    <div class="hero-media">
+      <img src="assets/img/hero-cell.webp?v=2" width="2226" height="1448" fetchpriority="high" alt="Artist&rsquo;s impression of a CAMC electrolysis cell at sunrise: a central anode with cathodes around it in a glass vessel, bubbles rising, hydrogen and oxygen leaving through separate pipes.">
+      <canvas class="hero-gl" aria-hidden="true"></canvas><canvas class="hero-fx" aria-hidden="true"></canvas>
+    </div>
     <div class="hud" aria-hidden="true">
       <span class="tag tag-gas tag-h2" data-anchor="h2out">HYDROGEN OUT<b>H&#8322;</b></span>
       <span class="tag tag-gas tag-o2" data-anchor="o2out">OXYGEN OUT<b>O&#8322;</b></span>
     </div>
-    <div class="stage-cap mono" aria-hidden="true"><span>Fig. 1 &mdash; CAMC cell, live model</span><span>H&#8322; : O&#8322; = 2 : 1 &middot; illustrative</span></div>
+    <div class="stage-cap mono" aria-hidden="true"><span>CAMC cell &middot; artist&rsquo;s impression</span></div>
   </div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1>Hydrogen from non-potable water</h1>
+      <h1>Hydrogen <br>from <br>non-potable water</h1>
       <p class="lead">An Indian research company working on electrolysis that runs on treated wastewater and saline sources &mdash; taking it from the lab bench to a working pilot plant, and from there to industry with the right partners.</p>
       <div class="cta-row">
         <a class="btn" href="technologies.html">Explore our technologies <span class="arrow" aria-hidden="true">&rarr;</span></a>
         <a class="btn-text" href="collaborations.html">Collaborate with Luri Energy</a>
       </div>
     </div>
-    <figure class="drawing hero-fallback">
-      %s
-      <figcaption>Central Anode&ndash;Multiple Cathodes (CAMC): the electrolyser architecture at the centre of our hydrogen work.</figcaption>
-    </figure>
   </div>
   <div class="wrap hero-bottom">
     <dl class="hero-facts">
@@ -496,7 +495,7 @@ PAGES["index.html"] = ("Luri Energy — Green hydrogen research from alternative
     </div>
   </div>
 </section>
-""" % (camc_drawing("hero"), sec_head("01", "What we work on"), PILOT(), LAB(), LAB(), LAB(), CONCEPT(),
+""" % (sec_head("01", "What we work on"), PILOT(), LAB(), LAB(), LAB(), CONCEPT(),
        sec_head("02", "Pilot plant"), PILOT_SVG, sec_head("03", "Water"), sec_head("04", "Status"),
        PILOT(), LAB(), LAB(), LAB(), CONCEPT(), sec_head("05", "Partner with us")))
 
@@ -980,8 +979,8 @@ for path, (title, desc, body) in PAGES.items():
             html = html.replace('<section class="page-hero">', '<section class="page-hero has-stage">\n  <div class="page-stage" data-scene="%s" aria-hidden="true"><canvas></canvas></div>' % scene, 1)
             html = html.replace("</body>", '<script type="module" src="assets/js/scene3d.js?v=10"></script>\n</body>')
         if path == "index.html":
-            html = html.replace("</body>", '<script type="module" src="assets/js/hero3d.js?v=37"></script>\n</body>')
-            # Opening loader: the animated tank, full-screen, for at least 4 s and until the page has loaded.
+            html = html.replace("</body>", '<script src="assets/js/hero-photo.js?v=2" defer></script>\n</body>')
+            # Opening loader: the animated picture, full-screen, for at least 4 s and until the page has loaded.
             # Shown every time the home page opens; skipped for reduced motion.
             html = html.replace("</head>", LOADER_JS + "\n</head>", 1)
             html = html.replace("<body>\n", "<body>\n" + LOADER_HTML, 1)
