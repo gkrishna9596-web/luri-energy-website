@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="assets/css/style.css?v=37">
+<link rel="stylesheet" href="assets/css/style.css?v=39">
 <script>(function(d){d.classList.add("js");setTimeout(function(){var h=document.querySelector(".hero-dark");if(h&&!h.classList.contains("has-3d"))d.classList.add("no-3d")},4000);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 <meta property="og:site_name" content="Luri Energy">
 <meta property="og:image" content="https://luri.energy/assets/img/og-card.png">
@@ -31,12 +31,29 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://luri.energy/#org", "name": "Luri Energy", "legalName": "Luri Energy Private Limited", "url": "https://luri.energy/", "logo": "https://luri.energy/assets/img/luri-logo-512.png", "image": "https://luri.energy/assets/img/og-card.png", "email": "contact@luri.energy", "description": "Bengaluru research and development company working on green hydrogen through CAMC alkaline electrolysis, using treated wastewater and saline water as feed, from laboratory to pilot plant.", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "addressCountry": "IN"}, "areaServed": "IN", "knowsAbout": ["Green hydrogen", "Alkaline water electrolysis", "CAMC electrolysis", "Electrolysis of treated wastewater", "Electrolysis of saline water", "Alternative fuels", "Vaporised petrol and ethanol fuel systems"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://luri.energy/#site", "name": "Luri Energy", "url": "https://luri.energy/", "publisher": {"@id": "https://luri.energy/#org"}, "inLanguage": "en-IN"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://luri.energy/", "url": "https://luri.energy/", "name": "Luri Energy — Green hydrogen research from alternative water sources, Bengaluru", "description": "Luri Energy is a Bengaluru R&D company developing CAMC alkaline electrolysis for green hydrogen from treated wastewater and saline water, from laboratory to pilot plant.", "isPartOf": {"@id": "https://luri.energy/#site"}, "about": {"@id": "https://luri.energy/#org"}, "inLanguage": "en-IN"}</script>
-<script>(function(d){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("loading");var t0=Date.now(),done=false;function bar(){var b=document.querySelector(".loader-bar i");if(b)b.style.transform="scaleX("+Math.min(1,(Date.now()-t0)/4000)+")";if(!done)requestAnimationFrame(bar)}requestAnimationFrame(bar);function end(){if(done)return;done=true;var b=document.querySelector(".loader-bar i");if(b)b.style.transform="scaleX(1)";d.classList.add("unloading");window.dispatchEvent(new Event("luri:loaded"));setTimeout(function(){d.classList.remove("loading","unloading")},1100)}function check(){setTimeout(end,Math.max(0,4000-(Date.now()-t0)))}if(document.readyState==="complete")check();else window.addEventListener("load",check);setTimeout(end,10000)})(document.documentElement)</script>
+<script>(function(d){
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches||location.hash.length>1)return;
+d.classList.add("loading");window.__luriGlide=2400;
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+var rest=[],going=false;
+function ready(){d.classList.add("intro-ready")}
+window.addEventListener("luri:hero",ready);window.addEventListener("load",function(){setTimeout(ready,1500)});setTimeout(ready,6000);
+document.addEventListener("DOMContentLoaded",function(){
+var b=document.querySelector(".intro-btn");if(!b){d.classList.remove("loading");return}
+rest=[].slice.call(document.querySelectorAll("body > :not(.intro):not(main):not(script), main > :not(.hero), .hero > .wrap"));
+rest.forEach(function(e){e.inert=true});
+b.addEventListener("click",function(){if(going)return;going=true;scrollTo(0,0);d.classList.add("unloading");
+window.dispatchEvent(new Event("luri:enter"));
+setTimeout(function(){window.dispatchEvent(new Event("luri:loaded"))},window.__luriGlide*.42);
+setTimeout(function(){d.classList.remove("loading","unloading","intro-ready");rest.forEach(function(e){e.inert=false});
+if("scrollRestoration" in history)history.scrollRestoration="auto";
+window.dispatchEvent(new Event("luri:done"))},window.__luriGlide+60)})})
+})(document.documentElement)</script>
 </head>
 <body>
-<div class="loader" aria-hidden="true">
-  <img class="loader-logo" src="assets/img/luri-logo-light.svg?v=10" alt="" width="76" height="56">
-  <div class="loader-foot"><div class="loader-bar"><i></i></div><p class="mono loader-text">Splitting water &middot; H&#8322; + O&#8322;</p></div>
+<div class="intro">
+  <img class="intro-logo" src="assets/img/luri-logo-light.svg?v=10" alt="Luri Energy" width="76" height="56">
+  <button class="intro-btn" type="button"><span class="fizz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="lbl">Explore Luri Energy</span><svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 5h16.5M12.5 1l4 4-4 4"/></svg></button>
 </div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
@@ -271,6 +288,6 @@
   </div>
 </footer>
 <script src="assets/js/main.js?v=11" defer></script>
-<script src="assets/js/hero-photo.js?v=2" defer></script>
+<script src="assets/js/hero-photo.js?v=3" defer></script>
 </body>
 </html>

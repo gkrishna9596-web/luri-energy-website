@@ -5,22 +5,30 @@ import math, os, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMAIL = "contact@luri.energy"
 
-LOADER_MIN_MS = 4000
-LOADER_JS = ('<script>(function(d){'
-  'if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
-  'd.classList.add("loading");var t0=Date.now(),done=false;'
-  'function bar(){var b=document.querySelector(".loader-bar i");'
-  'if(b)b.style.transform="scaleX("+Math.min(1,(Date.now()-t0)/%d)+")";'
-  'if(!done)requestAnimationFrame(bar)}requestAnimationFrame(bar);'
-  'function end(){if(done)return;done=true;var b=document.querySelector(".loader-bar i");if(b)b.style.transform="scaleX(1)";d.classList.add("unloading");'
-  'window.dispatchEvent(new Event("luri:loaded"));'
-  'setTimeout(function(){d.classList.remove("loading","unloading")},1100)}'
-  'function check(){setTimeout(end,Math.max(0,%d-(Date.now()-t0)))}'
-  'if(document.readyState==="complete")check();else window.addEventListener("load",check);'
-  'setTimeout(end,10000)})(document.documentElement)</script>' % (LOADER_MIN_MS, LOADER_MIN_MS))
-LOADER_HTML = """<div class="loader" aria-hidden="true">
-  <img class="loader-logo" src="assets/img/luri-logo-light.svg?v=10" alt="" width="76" height="56">
-  <div class="loader-foot"><div class="loader-bar"><i></i></div><p class="mono loader-text">Splitting water &middot; H&#8322; + O&#8322;</p></div>
+# Opening screen (home page): the cell in the middle with a button under it. The button starts a
+# GLIDE_MS move of the picture into its place in the hero (hero-photo.js) while the page fades in.
+GLIDE_MS = 2400
+INTRO_JS = """<script>(function(d){
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches||location.hash.length>1)return;
+d.classList.add("loading");window.__luriGlide=%d;
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+var rest=[],going=false;
+function ready(){d.classList.add("intro-ready")}
+window.addEventListener("luri:hero",ready);window.addEventListener("load",function(){setTimeout(ready,1500)});setTimeout(ready,6000);
+document.addEventListener("DOMContentLoaded",function(){
+var b=document.querySelector(".intro-btn");if(!b){d.classList.remove("loading");return}
+rest=[].slice.call(document.querySelectorAll("body > :not(.intro):not(main):not(script), main > :not(.hero), .hero > .wrap"));
+rest.forEach(function(e){e.inert=true});
+b.addEventListener("click",function(){if(going)return;going=true;scrollTo(0,0);d.classList.add("unloading");
+window.dispatchEvent(new Event("luri:enter"));
+setTimeout(function(){window.dispatchEvent(new Event("luri:loaded"))},window.__luriGlide*.42);
+setTimeout(function(){d.classList.remove("loading","unloading","intro-ready");rest.forEach(function(e){e.inert=false});
+if("scrollRestoration" in history)history.scrollRestoration="auto";
+window.dispatchEvent(new Event("luri:done"))},window.__luriGlide+60)})})
+})(document.documentElement)</script>""" % GLIDE_MS
+INTRO_HTML = """<div class="intro">
+  <img class="intro-logo" src="assets/img/luri-logo-light.svg?v=10" alt="Luri Energy" width="76" height="56">
+  <button class="intro-btn" type="button"><span class="fizz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="lbl">Explore Luri Energy</span><svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 5h16.5M12.5 1l4 4-4 4"/></svg></button>
 </div>
 """
 
@@ -70,7 +78,7 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=37">
+<link rel="stylesheet" href="assets/css/style.css?v=39">
 <script>(function(d){d.classList.add("js");setTimeout(function(){var h=document.querySelector(".hero-dark");if(h&&!h.classList.contains("has-3d"))d.classList.add("no-3d")},4000);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("anim");setTimeout(function(){if(!window.__luriAnim)d.classList.add("anim-fail")},2500)})(document.documentElement)</script>
 </head>
 <body>
@@ -979,11 +987,10 @@ for path, (title, desc, body) in PAGES.items():
             html = html.replace('<section class="page-hero">', '<section class="page-hero has-stage">\n  <div class="page-stage" data-scene="%s" aria-hidden="true"><canvas></canvas></div>' % scene, 1)
             html = html.replace("</body>", '<script type="module" src="assets/js/scene3d.js?v=10"></script>\n</body>')
         if path == "index.html":
-            html = html.replace("</body>", '<script src="assets/js/hero-photo.js?v=2" defer></script>\n</body>')
-            # Opening loader: the animated picture, full-screen, for at least 4 s and until the page has loaded.
-            # Shown every time the home page opens; skipped for reduced motion.
-            html = html.replace("</head>", LOADER_JS + "\n</head>", 1)
-            html = html.replace("<body>\n", "<body>\n" + LOADER_HTML, 1)
+            html = html.replace("</body>", '<script src="assets/js/hero-photo.js?v=3" defer></script>\n</body>')
+            # Opening screen, shown every time the home page opens; skipped for reduced motion and #links.
+            html = html.replace("</head>", INTRO_JS + "\n</head>", 1)
+            html = html.replace("<body>\n", "<body>\n" + INTRO_HTML, 1)
         f.write(html)
 
 # favicon.svg is made from the official logo; not generated here

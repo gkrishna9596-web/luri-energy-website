@@ -7,6 +7,7 @@
   if (!stage) return;
   var hero = stage.closest(".hero"), media = stage.querySelector(".hero-media"), img = media.querySelector("img");
   var glc = media.querySelector(".hero-gl"), c2 = media.querySelector(".hero-fx"), ctx = c2.getContext("2d");
+  var root = document.documentElement;
   hero.classList.add("has-3d");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var LITE = innerWidth < 700 || (navigator.hardwareConcurrency || 8) <= 4;
@@ -25,7 +26,8 @@
     "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
     "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}",
     "float box(float a,float b,float e,float x){return smoothstep(a-e,a+e,x)*(1.-smoothstep(b-e,b+e,x));}",
-    "vec3 pic(vec2 p){return texture2D(tex,vec2((p.x+900.)/2226.,p.y/1448.)).rgb;}",
+    // past the picture's right and bottom edges (opening screen only) the sky and water carry on, mirrored
+    "vec3 pic(vec2 p){if(p.x>1326.)p.x=1180.+abs(mod(p.x-1326.,292.)-146.);if(p.y>1447.)p.y=2894.-p.y;return texture2D(tex,vec2((p.x+900.)/2226.,p.y/1448.)).rgb;}",
     "void main(){",
     "  vec2 p=(vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)-off)/sc;",
     // where the painted bubbles sit: above the electrodes, and down both sides of the glass
@@ -83,7 +85,9 @@
       .forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
     ["res", "off", "sc", "t"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    glc.addEventListener("webglcontextlost", function (e) { e.preventDefault(); gl = null; glc.style.display = "none"; });
+    if (glc._w) return; glc._w = 1;
+    glc.addEventListener("webglcontextlost", function (e) { e.preventDefault(); gl = null; glc.style.display = "none"; media.classList.add("nogl"); });
+    glc.addEventListener("webglcontextrestored", function () { initGL(); if (gl) { glc.style.display = ""; media.classList.remove("nogl"); img.style.cssText = ""; resize(); render(0); } });
   }
 
   // ---------- Sprites
@@ -153,7 +157,7 @@
       var d = b.h ? -1 : 1, x = (b.h ? 246 : 1158) + d * b.k * 150 + Math.sin(t * 1.7 + b.p) * 5 * b.k, y = (b.h ? 343 : 312) + b.a * (11 + 34 * b.k) - b.k * b.k * 62;
       blit(b.h ? SP_H : SP_O, X(x), Y(y), b.r * s * (1 + .5 * b.k) * 1.4, Math.min(1, b.k * 8) * (1 - b.k) * .9);
     });
-    next -= dt;
+    if (!root.classList.contains("loading")) next -= dt;
     if (next < 0) { findTarget(); next = tgt ? rnd(1.1, 1.9) : .3; if (tgt) seek.push({ k: 0, p: rnd(0, 6), r: rnd(5, 8), y: rnd(-9, 9) }); }
     seek = seek.filter(function (b) {
       if (!tgt) return false;
@@ -168,13 +172,41 @@
     if (word) { goal = Math.max(0, goal - dt * .55); charge += (goal - charge) * Math.min(1, dt * (goal > charge ? 10 : 2.2)); word.style.setProperty("--h2", charge.toFixed(3)); }
   }
 
+  // Opening screen: the whole cell in the middle of the screen, leaving room for the logo and the button.
+  // After the click the camera eases from there to the hero position, finishing at a standstill.
+  var home = null, t0 = 0;
+  function camera() {
+    var top = Math.max(84, H * .115), bot = Math.max(112, H * .15), room = H - top - bot;
+    var k = t0 ? Math.min(1, (performance.now() - t0) / (window.__luriGlide || 2400)) : 0;
+    var e = k * k * k * (k * (k * 6 - 15) + 10);
+    var s0 = Math.min(room / 1070, W * .84 / 914), cx = W / 2, cy = top + room / 2;
+    s = s0 * Math.pow(home.s / s0, e);
+    ox = cx + (home.ox + 702 * home.s - cx) * e - 702 * s;
+    oy = cy + (home.oy + 805 * home.s - cy) * e - 805 * s;
+    if (!gl) img.style.cssText = "right:auto;bottom:auto;height:" + PH * s + "px;left:" + (ox - EXT * s) + "px;top:" + oy + "px;" +
+      ["right", "bottom", "top"].map(function (d) { return "linear-gradient(to " + d + ",#000 " + (72 + 28 * e) + "%,rgba(0,0,0," + e + "))"; }).join().replace(/^/, "mask-image:") + ";mask-composite:intersect";   // soft edges
+  }
+  addEventListener("luri:enter", function () { t0 = performance.now(); });
+  addEventListener("luri:done", function () { img.style.cssText = ""; resize(); render(0); });   // same picture, now in the page itself
+
   // The style sheet places the picture; the moving layers read its position, so they always line up
   function resize() {
-    W = stage.offsetWidth; H = stage.offsetHeight; if (!W || !H) return;
-    s = img.offsetHeight / PH; ox = img.offsetLeft + EXT * s; oy = img.offsetTop;
+    var intro = root.classList.contains("loading");
+    if (intro) {                             // where the picture will sit in the hero, in screen pixels
+      img.style.cssText = ""; media.style.position = "absolute";
+      var r = stage.getBoundingClientRect(), hs = img.offsetHeight / PH;
+      home = { s: hs, ox: r.left + img.offsetLeft + EXT * hs, oy: r.top + img.offsetTop };
+      media.style.position = "";
+      var bar = document.querySelector(".site-header"); if (bar) hero.style.setProperty("--bar", bar.offsetHeight + "px");
+    }
+    W = media.offsetWidth; H = media.offsetHeight; if (!W || !H) return;
+    if (intro) camera(); else { s = img.offsetHeight / PH; ox = img.offsetLeft + EXT * s; oy = img.offsetTop; }
     dpr = Math.min(devicePixelRatio || 1, LITE ? 1.5 : 2);
-    c2.width = Math.round(W * dpr); c2.height = Math.round(H * dpr);
-    var gd = Math.min(dpr, 1.5); glc.width = Math.round(W * gd); glc.height = Math.round(H * gd); glc._d = gd;
+    var gd = Math.min(dpr, 1.5); glc._d = gd;
+    [[c2, dpr], [glc, gd]].forEach(function (c) {       // resizing clears a canvas, so only when the size really changed
+      var w = Math.round(W * c[1]), h = Math.round(H * c[1]); if (c[0].width !== w) c[0].width = w; if (c[0].height !== h) c[0].height = h;
+    });
+    if (intro) return;
     stage.style.setProperty("--h2x", X(290) + "px"); stage.style.setProperty("--h2y", Y(322) + "px");
     stage.style.setProperty("--capx", X(95) + "px");
     stage.style.setProperty("--o2x", X(1095) + "px"); stage.style.setProperty("--o2y", Y(290) + "px");
@@ -183,7 +215,12 @@
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!visible || document.hidden || !W) return;
+    var intro = root.classList.contains("loading");
+    if (!(visible || intro) || document.hidden || !W) return;
+    if (intro) camera();
+    render(dt);
+  }
+  function render(dt) {
     time += dt;
     if (gl) {
       gl.viewport(0, 0, glc.width, glc.height);
@@ -193,10 +230,13 @@
     fx(time, dt);
   }
   function start() {
-    initGL(); resize(); new ResizeObserver(resize).observe(stage); new ResizeObserver(resize).observe(img);
+    initGL(); if (!gl) media.classList.add("nogl");
+    resize();
+    var ro = new ResizeObserver(function () { if (media.offsetWidth !== W || media.offsetHeight !== H || root.classList.contains("loading")) { resize(); render(0); } }); ro.observe(stage); ro.observe(media);
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(stage);
     stage.classList.add("ready", "live");
     requestAnimationFrame(frame);
+    dispatchEvent(new Event("luri:hero"));
   }
   if (img.complete && img.naturalWidth) start(); else img.addEventListener("load", start, { once: true });
 })();
